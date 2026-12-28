@@ -1,0 +1,16 @@
+out/
+node_modules/
+*.vsix
+.vscode/
+*.wav.local
+*.wav
+!assets/startup.wav
+!assets/editor.enter.wav
+!assets/build.started.wav
+!assets/build.succeeded.wav
+!assets/build.failed.wav
+!assets/build.cancelled.wav
+.env*
+*.local
+*.log
+__pycache__/

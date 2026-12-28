@@ -1,0 +1,721 @@
+{
+  "name": "codechan",
+  "displayName": "CodeChan",
+  "description": "Playful, short desktop feedback for editing and building.",
+  "version": "1.1.0",
+  "publisher": "kawaiisource",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KawaiiSource/CodeChan"
+  },
+  "homepage": "https://github.com/KawaiiSource/CodeChan#readme",
+  "bugs": {
+    "url": "https://github.com/KawaiiSource/CodeChan/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "feedback",
+    "sound",
+    "confetti",
+    "build",
+    "effects"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "pretest": "node scripts/build.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.99.0",
+    "typescript": "^5.8.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codechan.toggleMute",
+        "title": "Toggle Mute",
+        "category": "CodeChan"
+      },
+      {
+        "command": "codechan.previewEffect",
+        "title": "Preview Effect",
+        "category": "CodeChan"
+      },
+      {
+        "command": "codechan.openSettings",
+        "title": "Open Settings",
+        "category": "CodeChan"
+      }
+    ],
+    "configuration": {
+      "title": "CodeChan",
+      "properties": {
+        "codechan.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Enable CodeChan."
+        },
+        "codechan.volume": {
+          "scope": "application",
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Master playback gain (0 to 1). Multiplied by each event's audio volume."
+        },
+        "codechan.audio.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play sound effects."
+        },
+        "codechan.visual.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Show visual effects."
+        },
+        "codechan.reducedMotion": {
+          "scope": "application",
+          "type": "boolean",
+          "default": false,
+          "description": "Use static feedback."
+        },
+        "codechan.easterEggs.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Enable session-only terminal surprise discovery in new local PowerShell, Fish, Bash, and Zsh terminals in trusted windows (PSModulePath for PowerShell, appended session PATH for POSIX shells). Shell profiles are never edited. Editor effects require Shell Integration in PowerShell sessions."
+        },
+        "codechan.confetti.enabled": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Celebrate successful builds with confetti."
+        },
+        "codechan.confetti.count": {
+          "scope": "application",
+          "type": "integer",
+          "default": 12,
+          "minimum": 1,
+          "maximum": 32,
+          "description": "Maximum confetti glyphs."
+        },
+        "codechan.build.names": {
+          "scope": "application",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 64,
+          "default": [],
+          "description": "Exact task names allowed within the build group. Empty allows all foreground builds."
+        },
+        "codechan.events": {
+          "scope": "application",
+          "type": "object",
+          "properties": {
+            "startup": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 10000,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Minimum interval in milliseconds."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "WELCOME!",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#63D9C6",
+                        "#FFD79A"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 1500,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "editor.enter": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Enter audio cooldown in milliseconds. Zero plays overlapping sounds on every Enter. Each detected Enter still shows a visual."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "YATTA!",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#63D9C6",
+                        "#C8A7FF",
+                        "#FFD79A"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 1800,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "build.started": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 300,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Minimum interval in milliseconds."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "BUILDING…",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#89BEFF"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 1000,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "build.succeeded": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 300,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Minimum interval in milliseconds."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "BUILD SUCCESS!",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#63D9C6",
+                        "#C8A7FF",
+                        "#FFD79A",
+                        "#FF96CA"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 2000,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "build.failed": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 300,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Minimum interval in milliseconds."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "NANI?! / BUILD FAILED",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#FF6088",
+                        "#FF9EB2"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 2000,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "build.cancelled": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable this event."
+                },
+                "cooldownMs": {
+                  "type": "integer",
+                  "default": 300,
+                  "minimum": 0,
+                  "maximum": 60000,
+                  "description": "Minimum interval in milliseconds."
+                },
+                "audio": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Play event sound."
+                    },
+                    "file": {
+                      "type": "string",
+                      "default": "",
+                      "maxLength": 1024,
+                      "description": "Absolute local WAV path. Empty uses the bundled sound."
+                    },
+                    "volume": {
+                      "type": "number",
+                      "default": 1,
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Playback gain. Multiplied by master gain for event sounds."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "visual": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Show visual feedback."
+                    },
+                    "text": {
+                      "type": "string",
+                      "default": "BUILD CANCELLED",
+                      "maxLength": 64
+                    },
+                    "colors": {
+                      "type": "array",
+                      "default": [
+                        "#AAC1DA"
+                      ],
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "default": 1000,
+                      "minimum": 100,
+                      "maximum": 5000,
+                      "description": "Duration in milliseconds."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "startup": {
+              "enabled": true,
+              "cooldownMs": 10000,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "WELCOME!",
+                "colors": [
+                  "#63D9C6",
+                  "#FFD79A"
+                ],
+                "durationMs": 1500
+              }
+            },
+            "editor.enter": {
+              "enabled": true,
+              "cooldownMs": 0,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "YATTA!",
+                "colors": [
+                  "#63D9C6",
+                  "#C8A7FF",
+                  "#FFD79A"
+                ],
+                "durationMs": 1800
+              }
+            },
+            "build.started": {
+              "enabled": true,
+              "cooldownMs": 300,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "BUILDING…",
+                "colors": [
+                  "#89BEFF"
+                ],
+                "durationMs": 1000
+              }
+            },
+            "build.succeeded": {
+              "enabled": true,
+              "cooldownMs": 300,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "BUILD SUCCESS!",
+                "colors": [
+                  "#63D9C6",
+                  "#C8A7FF",
+                  "#FFD79A",
+                  "#FF96CA"
+                ],
+                "durationMs": 2000
+              }
+            },
+            "build.failed": {
+              "enabled": true,
+              "cooldownMs": 300,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "NANI?! / BUILD FAILED",
+                "colors": [
+                  "#FF6088",
+                  "#FF9EB2"
+                ],
+                "durationMs": 2000
+              }
+            },
+            "build.cancelled": {
+              "enabled": false,
+              "cooldownMs": 300,
+              "audio": {
+                "enabled": true,
+                "file": "",
+                "volume": 1
+              },
+              "visual": {
+                "enabled": true,
+                "text": "BUILD CANCELLED",
+                "colors": [
+                  "#AAC1DA"
+                ],
+                "durationMs": 1000
+              }
+            }
+          },
+          "description": "Customize individual events in user settings JSON. Colors use #RRGGBB."
+        }
+      }
+    }
+  }
+}

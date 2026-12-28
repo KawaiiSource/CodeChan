@@ -67,7 +67,8 @@ link_properties = "\n".join(
     for key, url in links.items()
 )
 
-manifest = f"""<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
 <Metadata>
 <Identity Language="en-US" Id="{meta['name']}" Version="{meta['version']}" Publisher="{meta['publisher']}"/>
 <DisplayName>{display_name}</DisplayName><Description>{description}</Description>
@@ -83,10 +84,10 @@ manifest = f"""<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.
 </Properties></Metadata>
 <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
 <Assets>
-<Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" d:Addressable="true"/>
-<Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" d:Addressable="true"/>
-<Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" d:Addressable="true"/>
-<Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE" d:Addressable="true"/>
+<Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
+<Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/>
+<Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true"/>
+<Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE" Addressable="true"/>
 </Assets></PackageManifest>"""
 
 content_types = {
@@ -101,6 +102,7 @@ content_types = {
 overrides = {"/extension/LICENSE": "text/plain"}
 
 types = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
     + "".join(f'<Default Extension="{ext}" ContentType="{mime}"/>\n' for ext, mime in content_types.items())
     + "".join(f'<Override PartName="{part}" ContentType="{mime}"/>\n' for part, mime in overrides.items())

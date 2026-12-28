@@ -126,14 +126,15 @@ test('EN/TR README mutual links and VS Code Details / GitHub compatibility', () 
   for (const [label, md] of [['README.md', en], ['README.tr.md', tr]]) {
     assert.ok(md.includes('https://marketplace.visualstudio.com/items?itemName=kawaiisource.codechan-effects'))
     assert.ok(md.includes('`kawaiisource.codechan-effects`'))
-    assert.ok(md.includes('`codechan-effects-1.1.1.vsix`'))
-    assert.ok(md.includes('`kawaiisource.codechan-effects-1.1.1/docs/`'))
+    assert.ok(md.includes('`codechan-effects-1.1.2.vsix`'))
+    assert.ok(md.includes('`kawaiisource.codechan-effects-1.1.2/docs/`'))
     assert.ok(md.includes(manifest.bugs.url))
     assert.doesNotMatch(md, /^>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/m, `GitHub-only alert in ${label}`)
     assert.doesNotMatch(md, /<(?:picture|img|div|script)\b/i, `Raw HTML tag in ${label}`)
   }
 
   const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')
+  assert.ok(changelog.includes('## 1.1.2'))
   assert.ok(changelog.includes('## 1.1.1'))
   assert.ok(changelog.includes('## 1.1.0'))
 
@@ -157,4 +158,25 @@ test('EN/TR README mutual links and VS Code Details / GitHub compatibility', () 
   assert.ok(pkgScript.includes('Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown'))
   assert.ok(pkgScript.includes('Microsoft.VisualStudio.Services.Content.Pricing'))
   assert.ok(pkgScript.includes('<Tags>{tags}</Tags>'))
+})
+
+test('VSIX packager emits vsce-compatible XML declarations and unprefixed Addressable assets', () => {
+  const pkgScript = fs.readFileSync(path.join(root, 'scripts/package.py'), 'utf8')
+  assert.doesNotMatch(pkgScript, /\bd:Addressable\b/, 'd:Addressable breaks Marketplace CDN asset publishing')
+
+  const xmlDecls = pkgScript.match(/<\?xml version="1\.0" encoding="utf-8"\?>/g) || []
+  assert.equal(xmlDecls.length, 2, 'Both extension.vsixmanifest and [Content_Types].xml must include UTF-8 XML declarations')
+
+  const requiredAssets = [
+    ['Microsoft.VisualStudio.Code.Manifest', 'package.json'],
+    ['Microsoft.VisualStudio.Services.Content.Details', 'README.md'],
+    ['Microsoft.VisualStudio.Services.Content.Changelog', 'CHANGELOG.md'],
+    ['Microsoft.VisualStudio.Services.Content.License', 'LICENSE']
+  ]
+  for (const [assetType, relFile] of requiredAssets) {
+    const tag = `<Asset Type="${assetType}" Path="extension/${relFile}" Addressable="true"/>`
+    assert.ok(pkgScript.includes(tag), `Missing vsce-compatible asset declaration: ${tag}`)
+    assert.ok(pkgScript.includes(`"${relFile}"`), `Asset file missing from package.py allowlist: ${relFile}`)
+    assert.ok(existsExactCase(path.join(root, relFile)), `Asset file missing on disk with exact case: ${relFile}`)
+  }
 })

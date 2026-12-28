@@ -2,6 +2,13 @@
 
 **Language:** **English** · [Türkçe](#sürüm-notları)
 
+## 1.1.2 · 2026-12-28
+
+VS Code Marketplace VSIX metadata fix for **CodeChan** (`kawaiisource.codechan-effects`).
+
+- **Marketplace Details & Asset Metadata Fix:** Updated VSIX `extension.vsixmanifest` `<Asset>` declarations to use standard unprefixed `Addressable="true"` (replacing `d:Addressable="true"`) and added standard UTF-8 XML declarations to `extension.vsixmanifest` and `[Content_Types].xml`, matching `@vscode/vsce` so VS Code Marketplace renders README, Changelog, and License assets.
+- **No Runtime Changes:** Extension ID (`kawaiisource.codechan-effects`), display name (**CodeChan Effects**), minimum VS Code version (`^1.99.0`), settings, commands, and features remain unchanged.
+
 ## 1.1.1 · 2026-12-28
 
 VS Code Marketplace packaging update for **CodeChan** (`VS Code 1.99+`).
@@ -22,6 +29,13 @@ First public release of **CodeChan** for desktop VS Code (`1.99+`).
 # Sürüm Notları
 
 **Dil:** [English](#changelog) · **Türkçe**
+
+## 1.1.2 · 2026-12-28
+
+**CodeChan** (`kawaiisource.codechan-effects`) için VS Code Marketplace VSIX metadata düzeltmesi.
+
+- **Marketplace Details ve Varlık Metadata Düzeltmesi:** VS Code Marketplace üzerinde README, Changelog ve License varlıklarının sunulabilmesi için VSIX `extension.vsixmanifest` `<Asset>` tanımları `@vscode/vsce` ile uyumlu ön eksiz `Addressable="true"` biçimine (`d:Addressable="true"` yerine) güncellendi; `extension.vsixmanifest` ve `[Content_Types].xml` için standart UTF-8 XML bildirimi eklendi.
+- **Çalışma Zamanı Değişikliği Yok:** Extension ID (`kawaiisource.codechan-effects`), görünen ad (**CodeChan Effects**), en düşük VS Code sürümü (`^1.99.0`), ayarlar, komutlar ve özellikler aynen korundu.
 
 ## 1.1.1 · 2026-12-28
 

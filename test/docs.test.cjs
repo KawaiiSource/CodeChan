@@ -88,7 +88,7 @@ test('relative links exist with exact case, are packaged, and manifest/module ve
   assert.ok(moduleVer, 'ModuleVersion missing in CodeChanEggs.psd1')
   assert.equal(moduleVer[1], manifest.version)
 
-  assert.equal(manifest.publisher + '.' + manifest.name, 'kawaiisource.codechan')
+  assert.equal(manifest.publisher + '.' + manifest.name, 'kawaiisource.codechan-effects')
   assert.equal(manifest.repository.url, repo)
   assert.equal(manifest.homepage, repo + '#readme')
   assert.equal(manifest.bugs.url, repo + '/issues')
@@ -124,11 +124,18 @@ test('EN/TR README mutual links and VS Code Details / GitHub compatibility', () 
     assert.ok(tr.includes(`(${blob}docs/tr/${name})`), `README.tr.md missing docs/tr/${name}`)
   }
   for (const [label, md] of [['README.md', en], ['README.tr.md', tr]]) {
-    assert.ok(md.includes('https://marketplace.visualstudio.com/items?itemName=kawaiisource.codechan'))
+    assert.ok(md.includes('https://marketplace.visualstudio.com/items?itemName=kawaiisource.codechan-effects'))
+    assert.ok(md.includes('`kawaiisource.codechan-effects`'))
+    assert.ok(md.includes('`codechan-effects-1.1.1.vsix`'))
+    assert.ok(md.includes('`kawaiisource.codechan-effects-1.1.1/docs/`'))
     assert.ok(md.includes(manifest.bugs.url))
     assert.doesNotMatch(md, /^>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/m, `GitHub-only alert in ${label}`)
     assert.doesNotMatch(md, /<(?:picture|img|div|script)\b/i, `Raw HTML tag in ${label}`)
   }
+
+  const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')
+  assert.ok(changelog.includes('## 1.1.1'))
+  assert.ok(changelog.includes('## 1.1.0'))
 
   // Bilingual legal notices, clean .gitignore, no internal 1.0.12 reference, and Marketplace VSIX metadata
   const assetLic = fs.readFileSync(path.join(root, 'ASSET_LICENSE.md'), 'utf8')

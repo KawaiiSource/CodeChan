@@ -336,12 +336,16 @@ test('startup cooldown suppresses rapid reloads and allows greeting after cooldo
   assert.equal(allowed.getLastGreeting(), 50000)
 })
 
-test('toggleMute command updates status bar, silences audio, preserves visuals', t => {
+test('toggleMute and openSettings commands preserve names and target the active extension ID', async t => {
   const f = extensionFixture(t)
   assert.equal(f.commands['codechan.toggleMute'](), true)
   assert.equal(f.statusCalls.at(-1).text, 'CodeChan · Muted')
   assert.equal(f.commands['codechan.toggleMute'](), false)
   assert.equal(f.statusCalls.at(-1).text, 'CodeChan · Unmuted')
+  assert.deepEqual(await f.commands['codechan.openSettings'](), [
+    'workbench.action.openSettings',
+    '@ext:kawaiisource.codechan-effects'
+  ])
 })
 
 test('Enter interrupts startup audio, build preempts Enter, Enter never interrupts build', async () => {

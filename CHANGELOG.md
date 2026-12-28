@@ -2,6 +2,13 @@
 
 **Language:** **English** · [Türkçe](#sürüm-notları)
 
+## 1.1.1 · 2026-12-28
+
+VS Code Marketplace packaging update for **CodeChan** (`VS Code 1.99+`).
+
+- **Marketplace Identity Update:** Updated the technical extension identifier from `codechan` to `codechan-effects` (`kawaiisource.codechan-effects`) and the Marketplace display name to **CodeChan Effects** while preserving the **CodeChan** brand and `^1.99.0` minimum VS Code version.
+- **Compatibility & Upgrade Note:** All `codechan.*` User Settings, commands, sounds, visuals, and optional terminal features remain unchanged. Because VS Code treats a new extension ID as a separate package, users upgrading from an earlier local VSIX (`kawaiisource.codechan` or `codechan-local.codechan`) should uninstall the previous extension to avoid duplicate activation or command conflicts.
+
 ## 1.1.0 · 2026-12-28
 
 First public release of **CodeChan** for desktop VS Code (`1.99+`).
@@ -15,6 +22,13 @@ First public release of **CodeChan** for desktop VS Code (`1.99+`).
 # Sürüm Notları
 
 **Dil:** [English](#changelog) · **Türkçe**
+
+## 1.1.1 · 2026-12-28
+
+**CodeChan** (`VS Code 1.99+`) için VS Code Marketplace paketleme güncellemesi.
+
+- **Marketplace Kimlik Güncellemesi:** **CodeChan** markası ve `^1.99.0` en düşük VS Code sürümü korunarak VS Code Marketplace yayını için teknik uzantı adı `codechan` yerine `codechan-effects` (`kawaiisource.codechan-effects`), Marketplace görünen adı ise **CodeChan Effects** olarak güncellendi.
+- **Uyumluluk ve Yükseltme Notu:** Tüm `codechan.*` Kullanıcı Ayarları, komutlar, sesler, görseller ve isteğe bağlı terminal özellikleri aynen korundu. VS Code yeni extension ID'yi ayrı bir paket olarak gördüğünden, daha önce yerel VSIX (`kawaiisource.codechan` veya `codechan-local.codechan`) kurmuş kullanıcılar çakışan etkinleştirme veya komut hatalarını önlemek için önceki uzantıyı kaldırmalıdır.
 
 ## 1.1.0 · 2026-12-28
 

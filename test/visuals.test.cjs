@@ -390,6 +390,51 @@ test('message repeats every third valid invocation and replaces a pending timer'
   }
 })
 
+test('Enter tolerates only an unchanged, unclassified caret before the dirty notification',t=>{
+  const f=fixture(t), ed=f.editor, doc=ed.document
+  f.tick(1600)
+  const start={line:23,character:1}, target={line:24,character:0}
+  doc.lineAt=line=>({text:line===23?'}':'',firstNonWhitespaceCharacterIndex:0})
+  const select=(active,options={})=>{
+    ed.selection.active=active
+    f.handlers.ChangeTextEditorSelection({textEditor:ed,selections:[ed.selection],...options})
+  }
+  const caret={isEmpty:true,active:start}
+  doc.version=1070
+  for(const [name,intermediate,elapsed,expected] of [
+    ['original caret',()=>select({...start}),5,1],
+    ['direct move',()=>{},5,1],
+    ['deadline',()=>select(start),250,1],
+    ['expired',()=>select(start),251,0],
+    ['keyboard',()=>select(start,{kind:1}),5,0],
+    ['mouse',()=>select(start,{kind:2}),5,0],
+    ['command',()=>select(start,{kind:3}),5,0],
+    ['different column',()=>select({line:23,character:0}),5,0],
+    ['different line',()=>select({line:22,character:1}),5,0],
+    ['range',()=>select(start,{selections:[{...caret,isEmpty:false}]}),5,0],
+    ['multiple',()=>select(start,{selections:[caret,caret]}),5,0],
+    ['other editor',()=>select(start,{textEditor:{...ed}}),5,0],
+    ['clean target',()=>select(target),5,0]
+  ]){
+    doc.version++
+    doc.isDirty=false
+    ed.selection.active=start
+    f.handlers.ChangeTextDocument({document:doc,contentChanges:[
+      {text:'\r\n',rangeLength:0,range:{start,end:start}}]})
+    f.tick(2)
+    intermediate()
+    assert.equal(f.labels().length,0,name)
+    f.tick(1)
+    doc.isDirty=true
+    f.handlers.ChangeTextDocument({document:doc,contentChanges:[]})
+    f.tick(elapsed-3)
+    select(target)
+    select(target)
+    assert.equal(f.labels().length,expected,name)
+    f.tick(2000)
+  }
+})
+
 test('C++ Enter survives dirty-state events and repeated automatic indent cleanup',t=>{
   const f=fixture(t)
   f.tick(1600)

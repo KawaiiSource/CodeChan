@@ -24,7 +24,7 @@ export function activate(context: vscode.ExtensionContext) {
   const emit = (id?: EventId, preview = false) => {
     if (id && config.enabled) bus.fire({id, editor: window.activeTextEditor, preview})
   }
-  let pending: {editor: vscode.TextEditor; line: number; character: number; at: number; version: number} | undefined
+  let pending: {editor: vscode.TextEditor; source: vscode.Position; line: number; character: number; at: number; version: number} | undefined
   let autoIndent: typeof pending
   context.subscriptions.push(bus, visuals, eggs,
     workspace.onDidGrantWorkspaceTrust(() => eggs.refresh()),
@@ -81,9 +81,10 @@ export function activate(context: vscode.ExtensionContext) {
         || !['file', 'untitled'].includes(e.document.uri.scheme)
         || editor.selections.length !== 1 || !editor.selection.isEmpty) return
       controller.prepare(config)
-      const target = enterTarget(e.document, e.contentChanges, editor.selection.active,
+      const source = editor.selection.active
+      const target = enterTarget(e.document, e.contentChanges, source,
         indent?.editor === editor && indent.version + 1 === e.document.version ? indent : undefined)
-      if (target) pending = {editor, ...target, at: Date.now(), version: e.document.version}
+      if (target) pending = {editor, source, ...target, at: Date.now(), version: e.document.version}
     }),
     window.onDidChangeTextEditorSelection(e => {
       const next = pending
@@ -93,6 +94,15 @@ export function activate(context: vscode.ExtensionContext) {
       if (!next || next.editor !== e.textEditor || next.editor !== window.activeTextEditor
         || next.version !== e.textEditor.document.version || Date.now() - next.at > 250
         || (e.kind !== undefined && e.kind !== vscode.TextEditorSelectionChangeKind.Keyboard) || e.selections.length !== 1) return
+      const s = e.selections[0]
+      if (!s.isEmpty) return
+      // VS Code can report the original caret before the dirty notification
+      // and the actual move. Keep the original deadline for that move.
+      if (e.kind === undefined && s.active.line === next.source.line && s.active.character === next.source.character) {
+        pending = next
+        return
+      }
+      if (s.active.line !== next.line || s.active.character !== next.character) return
       // Desktop VS Code may omit kind. On a clean file, editor.edit can move
       // the selection before the dirty notification, unlike native typing.
       if (e.kind === undefined) {
@@ -108,8 +118,6 @@ export function activate(context: vscode.ExtensionContext) {
               !/^\s*(?:if\b|else\b|for\b|while\b)/.test(control.text)) return
         }
       }
-      const s = e.selections[0]
-      if (!s.isEmpty || s.active.line !== next.line || s.active.character !== next.character) return
       if (next.character && e.textEditor.document.lineAt(next.line).text.length === next.character)
         autoIndent = next
       emit('editor.enter')

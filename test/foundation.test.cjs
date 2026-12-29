@@ -55,7 +55,7 @@ test('application scope, defaults, validation and clamping', () => {
 
 test('manifest invariants and build.cjs platform path detection + devDependencies fallback', () => {
   const { candidateAppDirs, resolveToolchain } = require('../scripts/build.cjs')
-  assert.equal(manifest.version, '1.1.3')
+  assert.equal(manifest.version, '1.2.0')
   assert.equal(manifest.displayName, 'CodeChan Effects')
   assert.equal(manifest.publisher + '.' + manifest.name, 'kawaiisource.codechan-effects')
   assert.equal(manifest.engines.vscode, '^1.99.0')
@@ -107,4 +107,90 @@ test('manifest invariants and build.cjs platform path detection + devDependencie
     readdirSync: () => [],
     resolveModule: () => { throw Error('MODULE_NOT_FOUND') }
   }), /npm install/)
+})
+
+test('per-sound audio controls follow master volume, validate bounds, and preserve events precedence', () => {
+  const mapping = [
+    ['startup', 'audio.startup'],
+    ['editor.enter', 'audio.enter'],
+    ['build.started', 'audio.buildStarted'],
+    ['build.succeeded', 'audio.buildSucceeded'],
+    ['build.failed', 'audio.buildFailed'],
+    ['build.cancelled', 'audio.buildCancelled']
+  ]
+  const masterOrder = props['codechan.volume'].order
+  const visualOrder = props['codechan.visual.enabled'].order
+  assert.ok(Number.isInteger(masterOrder) && Number.isInteger(visualOrder) && masterOrder < visualOrder)
+
+  let prevOrder = masterOrder
+  for (const [, key] of mapping) {
+    const enabledProp = props[`codechan.${key}.enabled`]
+    const volumeProp = props[`codechan.${key}.volume`]
+    assert.ok(enabledProp, `missing codechan.${key}.enabled`)
+    assert.ok(volumeProp, `missing codechan.${key}.volume`)
+    assert.equal(enabledProp.scope, 'application')
+    assert.equal(enabledProp.type, 'boolean')
+    assert.equal(enabledProp.default, true)
+    assert.equal(volumeProp.scope, 'application')
+    assert.equal(volumeProp.type, 'number')
+    assert.equal(volumeProp.default, 1)
+    assert.equal(volumeProp.minimum, 0)
+    assert.equal(volumeProp.maximum, 1)
+    assert.ok(enabledProp.order > prevOrder && volumeProp.order > enabledProp.order && volumeProp.order < visualOrder)
+    prevOrder = volumeProp.order
+  }
+
+  // Real VS Code returns manifest defaults from get() and user overrides from inspect().globalValue
+  const makeMerged = (userGlobals = {}) => {
+    const get = k => (k in userGlobals ? userGlobals[k] : props['codechan.' + k]?.default)
+    const explicit = k => (k in userGlobals ? userGlobals[k] : undefined)
+    return settings(get, defaults, explicit)
+  }
+
+  // Legacy codechan.events override continues to work when per-sound UI keys are untouched
+  const legacyOnly = makeMerged({
+    events: {
+      ...defaults,
+      'editor.enter': { ...defaults['editor.enter'], audio: { enabled: false, file: '', volume: 0.25 } }
+    }
+  })
+  assert.equal(legacyOnly.event('editor.enter').audio.enabled, false)
+  assert.equal(legacyOnly.event('editor.enter').audio.volume, 0.25)
+
+  // Explicit per-sound UI keys override defaults even when config.get('events') returns defaults
+  const uiOnly = makeMerged({
+    volume: 0.8,
+    'audio.enter.enabled': false,
+    'audio.enter.volume': 0.35,
+    'audio.buildFailed.volume': 0,
+    'audio.startup.volume': 0.6
+  })
+  assert.equal(uiOnly.volume, 0.8)
+  assert.equal(uiOnly.event('editor.enter').audio.enabled, false)
+  assert.equal(uiOnly.event('editor.enter').audio.volume, 0.35)
+  assert.equal(uiOnly.event('build.failed').audio.enabled, true)
+  assert.equal(uiOnly.event('build.failed').audio.volume, 0)
+  assert.equal(uiOnly.event('startup').audio.volume, 0.6)
+  assert.equal(uiOnly.event('build.succeeded').audio.volume, 1)
+
+  // Explicit per-sound UI keys take precedence over legacy codechan.events; invalid UI values fall back cleanly
+  const both = makeMerged({
+    events: {
+      ...defaults,
+      'editor.enter': { ...defaults['editor.enter'], audio: { enabled: false, file: '', volume: 0.25 } },
+      'build.started': { ...defaults['build.started'], audio: { enabled: false, file: '', volume: 0.4 } }
+    },
+    'audio.enter.enabled': true,
+    'audio.enter.volume': 0.75,
+    'audio.buildStarted.enabled': 'invalid',
+    'audio.buildStarted.volume': NaN,
+    'audio.buildSucceeded.volume': 5,
+    'audio.buildCancelled.volume': -2
+  })
+  assert.equal(both.event('editor.enter').audio.enabled, true)
+  assert.equal(both.event('editor.enter').audio.volume, 0.75)
+  assert.equal(both.event('build.started').audio.enabled, false)
+  assert.equal(both.event('build.started').audio.volume, 0.4)
+  assert.equal(both.event('build.succeeded').audio.volume, 1)
+  assert.equal(both.event('build.cancelled').audio.volume, 0)
 })

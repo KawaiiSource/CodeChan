@@ -252,3 +252,145 @@ test('local override, fallback, abort and process cleanup',async t=>{
   await cancelled.play('startup','',.5,signal.signal)
   assert.equal(runs.length,4)
 })
+
+test('per-sound audio controls scale with master and mute individual sounds without affecting visuals', async () => {
+  const played = [], prepared = [], visuals = []
+  const ctrl = new Controller({
+    play(id, file, gain) { played.push([id, gain]); return Promise.resolve() },
+    prepareEnter(file, gain) { prepared.push(gain) },
+    stopEnter() {}
+  }, e => visuals.push(e.id))
+
+  const cfg = config({
+    volume: 0.8,
+    'audio.startup.volume': 0.5,
+    'audio.enter.enabled': false,
+    'audio.enter.volume': 0.75,
+    'audio.buildStarted.volume': 0.25,
+    'audio.buildSucceeded.volume': 1,
+    'audio.buildFailed.volume': 0,
+    'audio.buildCancelled.enabled': false
+  })
+
+  // Disabled Enter audio skips warm player preparation and playback while keeping visuals
+  ctrl.prepare(cfg)
+  assert.deepEqual(prepared, [])
+  ctrl.handle({ id: 'editor.enter' }, cfg, 1000)
+  ctrl.handle({ id: 'startup' }, cfg, 1100)
+  ctrl.handle({ id: 'build.started' }, cfg, 1500)
+  ctrl.handle({ id: 'build.succeeded' }, cfg, 2000)
+  ctrl.handle({ id: 'build.failed' }, cfg, 2500)
+  ctrl.handle({ id: 'build.cancelled', preview: true }, cfg, 3000)
+  await Promise.resolve()
+
+  assert.deepEqual(visuals, ['editor.enter', 'startup', 'build.started', 'build.succeeded', 'build.failed', 'build.cancelled'])
+  assert.deepEqual(played, [
+    ['startup', 0.4],
+    ['build.started', 0.2],
+    ['build.succeeded', 0.8]
+  ])
+
+  // Re-enabling Enter audio prepares at master * audio.enter.volume; turning off master mutes all without overwriting per-sound values
+  const enterOn = config({ volume: 0.8, 'audio.enter.enabled': true, 'audio.enter.volume': 0.75 })
+  ctrl.prepare(enterOn)
+  assert.deepEqual(prepared, [0.6000000000000001])
+
+  const masterOff = config({ 'audio.enabled': false, volume: 0.8, 'audio.enter.enabled': true, 'audio.enter.volume': 0.75 })
+  ctrl.prepare(masterOff)
+  ctrl.handle({ id: 'editor.enter' }, masterOff, 4000)
+  ctrl.handle({ id: 'build.succeeded' }, masterOff, 4500)
+  assert.equal(prepared.length, 1)
+  assert.equal(played.length, 3)
+  assert.equal(masterOff.event('editor.enter').audio.enabled, true)
+  assert.equal(masterOff.event('editor.enter').audio.volume, 0.75)
+})
+
+test('extension reads globalValue from inspect() so per-sound UI controls and legacy events stay compatible', async t => {
+  const vm = require('node:vm')
+  const manifest = require('../package.json')
+  const props = manifest.contributes.configuration.properties
+  const handlers = {}, commands = {}, played = [], prepared = []
+  let userGlobals = {
+    'audio.enabled': true,
+    volume: 0.5,
+    'audio.enter.volume': 0.4,
+    'audio.buildFailed.enabled': false
+  }
+  const api = {
+    TextEditorSelectionChangeKind: { Keyboard: 1 },
+    TerminalLocation: { Panel: 1 },
+    EventEmitter: class { event = fn => { this.fn = fn }; fire(e) { this.fn?.(e) }; dispose() { this.fn = undefined } },
+    window: {
+      terminals: [], activeTextEditor: undefined, visibleTextEditors: [],
+      showQuickPick: async () => api.pick,
+      setStatusBarMessage: () => ({ dispose() {} }),
+      onDidChangeActiveTextEditor: () => ({ dispose() {} }),
+      onDidChangeVisibleTextEditors: () => ({ dispose() {} }),
+      onDidChangeTextEditorSelection: () => ({ dispose() {} }),
+      onDidStartTerminalShellExecution: () => ({ dispose() {} }),
+      onDidEndTerminalShellExecution: () => ({ dispose() {} })
+    },
+    commands: { registerCommand(k, f) { commands[k] = f; return { dispose() {} } } },
+    env: {},
+    workspace: {
+      isTrusted: false,
+      getConfiguration() {
+        return {
+          get: k => (k in userGlobals ? userGlobals[k] : props['codechan.' + k]?.default),
+          inspect: k => ({ globalValue: k in userGlobals ? userGlobals[k] : undefined })
+        }
+      },
+      onDidGrantWorkspaceTrust: () => ({ dispose() {} }),
+      onDidChangeConfiguration: fn => { handlers.config = fn; return { dispose() {} } },
+      onDidChangeTextDocument: () => ({ dispose() {} })
+    },
+    tasks: {
+      onDidStartTaskProcess: () => ({ dispose() {} }),
+      onDidEndTaskProcess: () => ({ dispose() {} })
+    }
+  }
+  const load = id => {
+    if (id === 'vscode') return api
+    if (id === './audio') return {
+      AudioEngine: class {
+        prepareEnter(file, gain) { prepared.push(gain) }
+        play(id, file, gain) { played.push([id, gain]); return Promise.resolve() }
+        stopEnter() {}
+      }
+    }
+    if (id === './visuals') return { Visuals: class { show() {}; typing() {}; impress() {}; dispose() {} } }
+    if (id === './eggs') return { Eggs: class { refresh() {}; start() {}; end() {}; dispose() {} } }
+    if (id === './extension') {
+      const exports = {}
+      vm.runInNewContext(fs.readFileSync(require.resolve('../out/extension'), 'utf8'),
+        { exports, require: load, Date, setTimeout, clearTimeout })
+      return exports
+    }
+    return require('../out/' + id.slice(2))
+  }
+  const subscriptions = []
+  const env = new Map(); env.append = env.replace = env.set.bind(env)
+  load('./extension').activate({
+    environmentVariableCollection: env, extensionPath: root, extension: { packageJSON: manifest },
+    subscriptions, globalState: { get: () => Date.now(), update: async () => {} }
+  })
+  t.after(() => subscriptions.forEach(s => s?.dispose()))
+
+  // Startup prepared Enter with master (0.5) * audio.enter.volume (0.4) = 0.2
+  assert.deepEqual(prepared, [0.2])
+  api.pick = 'build.failed'
+  await commands['codechan.previewEffect']()
+  assert.deepEqual(played, [])
+
+  // Switching to legacy events JSON without per-sound UI keys falls back to events volume
+  userGlobals = {
+    'audio.enabled': true,
+    volume: 0.5,
+    events: { ...defaults, 'editor.enter': { ...defaults['editor.enter'], audio: { enabled: true, file: '', volume: 0.6 } } }
+  }
+  handlers.config({ affectsConfiguration: () => true })
+  assert.deepEqual(prepared, [0.2, 0.3])
+  api.pick = 'build.failed'
+  await commands['codechan.previewEffect']()
+  assert.deepEqual(played, [['build.failed', 0.5]])
+})

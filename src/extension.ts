@@ -11,7 +11,10 @@ export function activate(context: vscode.ExtensionContext) {
   const defaults: Defaults = context.extension.packageJSON.contributes.configuration.properties['codechan.events'].default
   const read = () => {
     const config = workspace.getConfiguration('codechan')
-    return settings(key => config.get(key), defaults)
+    const explicit = typeof config.inspect === 'function'
+      ? (key: string) => config.inspect(key)?.globalValue
+      : undefined
+    return settings(key => config.get(key), defaults, explicit)
   }
   let config = read()
   const visuals = new Visuals()

@@ -11,8 +11,10 @@ All CodeChan settings use VS Code `application` scope (User Settings). Workspace
 ```json
 {
   "codechan.enabled": true,
-  "codechan.volume": 0.5,
   "codechan.audio.enabled": true,
+  "codechan.volume": 0.5,
+  "codechan.audio.enter.enabled": true,
+  "codechan.audio.enter.volume": 0.8,
   "codechan.visual.enabled": true,
   "codechan.reducedMotion": false,
   "codechan.confetti.enabled": true,
@@ -49,14 +51,31 @@ All CodeChan settings use VS Code `application` scope (User Settings). Workspace
 | Key | Type | Default | Range / Rules | Description |
 |---|---|---|---|---|
 | `codechan.enabled` | boolean | `true` | — | Master switch for all CodeChan audio, visuals, and Easter eggs. |
-| `codechan.volume` | number | `0.5` | `0` – `1` | Master playback gain. Multiplied by each event's `audio.volume`. |
-| `codechan.audio.enabled` | boolean | `true` | — | Global switch for sound playback. Turning this off keeps visuals working. |
+| `codechan.audio.enabled` | boolean | `true` | — | Master switch for sound playback. Turning this off mutes all sounds without changing per-sound settings; visuals keep working. |
+| `codechan.volume` | number | `0.5` | `0` – `1` | Master playback gain. Multiplied by each sound's volume. |
 | `codechan.visual.enabled` | boolean | `true` | — | Global switch for visual effects (also required for Easter eggs). |
 | `codechan.reducedMotion` | boolean | `false` | — | Uses static badges without drift, fade motion, confetti bursts, or animated waves. |
 | `codechan.confetti.enabled` | boolean | `true` | — | Enables confetti glyphs around `build.succeeded` badges. |
 | `codechan.confetti.count` | integer | `12` | `1` – `32` | Maximum number of confetti glyphs rendered on build success. |
 | `codechan.easterEggs.enabled` | boolean | `true` | — | Enables session-only terminal surprise discovery in new local PowerShell, Fish, Bash, and Zsh terminals in trusted windows (`PSModulePath` for PowerShell, appended session `PATH` for POSIX shells). Shell profiles are never edited. |
 | `codechan.build.names` | string[] | `[]` | Max 64 items, 1–128 chars each | Exact task names allowed within the `build` group. Empty allows all eligible foreground build tasks. |
+
+---
+
+## Per-Sound Audio Controls (Settings UI)
+
+Each sound effect can be enabled/disabled and scaled independently right below `codechan.volume` in VS Code Settings UI (`0` – `1`, multiplied by `codechan.volume`). Turning a sound off or setting its volume to `0` mutes only that sound while keeping its visual badge active.
+
+| Event ID | Enable Key (default `true`) | Volume Key (`0` – `1`, default `1`) |
+|---|---|---|
+| `startup` | `codechan.audio.startup.enabled` | `codechan.audio.startup.volume` |
+| `editor.enter` | `codechan.audio.enter.enabled` | `codechan.audio.enter.volume` |
+| `build.started` | `codechan.audio.buildStarted.enabled` | `codechan.audio.buildStarted.volume` |
+| `build.succeeded` | `codechan.audio.buildSucceeded.enabled` | `codechan.audio.buildSucceeded.volume` |
+| `build.failed` | `codechan.audio.buildFailed.enabled` | `codechan.audio.buildFailed.volume` |
+| `build.cancelled` | `codechan.audio.buildCancelled.enabled` | `codechan.audio.buildCancelled.volume` |
+
+- **Precedence with `codechan.events`:** When a `codechan.audio.<sound>.enabled` or `.volume` setting is explicitly set in User Settings, it takes precedence over `codechan.events.<id>.audio.enabled` / `.volume`. Existing `codechan.events.<id>.audio.*` JSON configurations continue to work unchanged when the corresponding Settings UI key is left unset.
 
 ---
 

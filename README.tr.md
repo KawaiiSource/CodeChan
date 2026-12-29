@@ -20,7 +20,7 @@ Kod yazarken küçük bir tezahürat iyi gelir. Enter'a basınca renkli **`YATTA
 
 ## 🚀 Hızlı Kurulum
 
-1. Extensions içinde `CodeChan Effects` (`kawaiisource.codechan-effects`) arayın veya VSIX kullanın. Masaüstü **VS Code 1.99+** → **Extensions** → `...` → **Install from VSIX…** ile `codechan-effects-1.1.3.vsix` dosyasını kurun.
+1. Extensions içinde `CodeChan Effects` (`kawaiisource.codechan-effects`) arayın veya VSIX kullanın. Masaüstü **VS Code 1.99+** → **Extensions** → `...` → **Install from VSIX…** ile `codechan-effects-1.2.0.vsix` dosyasını kurun.
 2. Düzenlenebilir bir dosya açıp **CodeChan: Preview Effect** → `build.succeeded` çalıştırın.
 3. Hazır komutlar: **CodeChan: Toggle Mute** ve **CodeChan: Open Settings**.
 
@@ -32,9 +32,9 @@ Kod yazarken küçük bir tezahürat iyi gelir. Enter'a basınca renkli **`YATTA
 
 ## 📚 Rehberler ve Kapsam
 
-- **Doğrulanan ortam:** Linux masaüstü (`1.1.0` · `CachyOS / Arch Linux`, `VS Code 1.99.0` alt sınırı ve `1.107.0`, `Fish 4.9.3`, `Bash 5.3.20`, `Zsh 5.9.2`: VSIX kurulumu, aktivasyon, Enter/build efektleri, POSIX terminal entegrasyonları ve manuel Fish/görsel/ses doğrulaması) ile Windows (`1.1.3` derlemesi, otomatik testler ve PowerShell 7.7.0 ile Windows PowerShell 5.1 modül testleri). macOS, VS Code Web ve uzak çalışma alanları doğrulanmadı.
+- **Doğrulanan ortam:** Linux masaüstü (`1.1.0` · `CachyOS / Arch Linux`, `VS Code 1.99.0` alt sınırı ve `1.107.0`, `Fish 4.9.3`, `Bash 5.3.20`, `Zsh 5.9.2`: VSIX kurulumu, aktivasyon, Enter/build efektleri, POSIX terminal entegrasyonları ve manuel Fish/görsel/ses doğrulaması) ile Windows (`1.2.0` derlemesi, otomatik testler ve PowerShell 7.7.0 ile Windows PowerShell 5.1 modül testleri). macOS, VS Code Web ve uzak çalışma alanları doğrulanmadı.
 - **Rehberler:** [Ayarlar ve JSON](https://github.com/KawaiiSource/CodeChan/blob/HEAD/docs/tr/SETTINGS.md) · [Teknik Açıklama](https://github.com/KawaiiSource/CodeChan/blob/HEAD/docs/tr/TECHNICAL.md) · [Ses ve Sorun Giderme](https://github.com/KawaiiSource/CodeChan/blob/HEAD/docs/tr/TROUBLESHOOTING.md) · [Kaynaktan Üretim](https://github.com/KawaiiSource/CodeChan/blob/HEAD/docs/tr/DEVELOPMENT.md)
-- Çevrimdışı rehberler kurulu uzantının `kawaiisource.codechan-effects-1.1.3/docs/` klasöründedir.
+- Çevrimdışı rehberler kurulu uzantının `kawaiisource.codechan-effects-1.2.0/docs/` klasöründedir.
 
 ---
 

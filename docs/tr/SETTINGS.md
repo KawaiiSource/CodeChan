@@ -11,8 +11,10 @@ Tüm CodeChan ayarları VS Code `application` kapsamını (Kullanıcı Ayarları
 ```json
 {
   "codechan.enabled": true,
-  "codechan.volume": 0.5,
   "codechan.audio.enabled": true,
+  "codechan.volume": 0.5,
+  "codechan.audio.enter.enabled": true,
+  "codechan.audio.enter.volume": 0.8,
   "codechan.visual.enabled": true,
   "codechan.reducedMotion": false,
   "codechan.confetti.enabled": true,
@@ -49,14 +51,31 @@ Tüm CodeChan ayarları VS Code `application` kapsamını (Kullanıcı Ayarları
 | Anahtar | Tür | Varsayılan | Sınır / Kural | Açıklama |
 |---|---|---|---|---|
 | `codechan.enabled` | boolean | `true` | — | Tüm CodeChan ses, görsel ve sürprizleri için ana anahtar. |
-| `codechan.volume` | number | `0.5` | `0` – `1` | Ana ses düzeyi. Her olayın `audio.volume` değeriyle çarpılır. |
-| `codechan.audio.enabled` | boolean | `true` | — | Ses oynatma için genel anahtar. Kapandığında görseller çalışmayı sürdürür. |
+| `codechan.audio.enabled` | boolean | `true` | — | Ses oynatma için genel anahtar. Kapandığında tekil ses ayarlarını bozmadan tüm sesleri susturur; görseller çalışmayı sürdürür. |
+| `codechan.volume` | number | `0.5` | `0` – `1` | Ana ses düzeyi. Her ses efektinin kendi düzeyiyle çarpılır. |
 | `codechan.visual.enabled` | boolean | `true` | — | Görsel efektler için genel anahtar (sürprizler için de açık olmalıdır). |
 | `codechan.reducedMotion` | boolean | `false` | — | Hareketli kayma, solma, konfeti ve dalga animasyonları yerine sabit rozet gösterir. |
 | `codechan.confetti.enabled` | boolean | `true` | — | `build.succeeded` rozeti çevresindeki konfeti gliflerini açar/kapatır. |
 | `codechan.confetti.count` | integer | `12` | `1` – `32` | Build başarısında gösterilen en fazla konfeti glifi sayısı. |
 | `codechan.easterEggs.enabled` | boolean | `true` | — | Güvenilir yerel pencerelerde yeni PowerShell, Fish, Bash ve Zsh terminallerinde oturumluk terminal sürprizi keşfini açar (PowerShell için `PSModulePath`, POSIX kabukları için `PATH` sonuna oturum dizini eklenir). Kabuk profili değiştirilmez. |
 | `codechan.build.names` | string[] | `[]` | En çok 64 öğe, her biri 1–128 karakter | `build` grubu içinde izin verilen tam görev adları. Boşsa tüm uygun ön plan build görevleri izlenir. |
+
+---
+
+## Ses Efekti Bazlı Kontroller (Settings UI)
+
+Her ses efekti, VS Code Ayarlar arayüzünde `codechan.volume` ayarının hemen altında birbirinden bağımsız olarak açılıp kapatılabilir ve `0` – `1` aralığında ölçeklenebilir (`codechan.volume` ile çarpılır). Bir sesi kapatmak veya düzeyini `0` yapmak yalnız o sesi susturur; ilgili görsel rozet çalışmayı sürdürür.
+
+| Olay Kimliği | Aç/Kapa Anahtarı (varsayılan `true`) | Ses Düzeyi Anahtarı (`0` – `1`, varsayılan `1`) |
+|---|---|---|
+| `startup` | `codechan.audio.startup.enabled` | `codechan.audio.startup.volume` |
+| `editor.enter` | `codechan.audio.enter.enabled` | `codechan.audio.enter.volume` |
+| `build.started` | `codechan.audio.buildStarted.enabled` | `codechan.audio.buildStarted.volume` |
+| `build.succeeded` | `codechan.audio.buildSucceeded.enabled` | `codechan.audio.buildSucceeded.volume` |
+| `build.failed` | `codechan.audio.buildFailed.enabled` | `codechan.audio.buildFailed.volume` |
+| `build.cancelled` | `codechan.audio.buildCancelled.enabled` | `codechan.audio.buildCancelled.volume` |
+
+- **`codechan.events` ile öncelik:** Kullanıcı Ayarları'nda açıkça tanımlanan `codechan.audio.<ses>.enabled` veya `.volume` değeri, `codechan.events.<id>.audio.enabled` / `.volume` değerinden önceliklidir. İlgili Settings UI anahtarı ayarlanmadığında mevcut `codechan.events.<id>.audio.*` JSON yapılandırmaları aynen çalışmayı sürdürür.
 
 ---
 

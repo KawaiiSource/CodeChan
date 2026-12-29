@@ -1,6 +1,6 @@
 @{
 RootModule = 'CodeChanEggs.psm1'
-ModuleVersion = '1.1.3'
+ModuleVersion = '1.2.0'
 FunctionsToExport = @('swarm','impress')
 AliasesToExport = @()
 CmdletsToExport = @()

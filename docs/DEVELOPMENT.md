@@ -15,7 +15,7 @@ Tested on **CachyOS (Arch Linux)** for `1.1.0`:
 - **Python:** `3.14.8`
 - **Shells:** `Fish 4.9.3`, `Bash 5.3.20`, `Zsh 5.9.2`
 
-Verified on **Windows** (`1.1.3`):
+Verified on **Windows** (`1.2.0`):
 
 - **VS Code:** `1.151.1` (providing TypeScript `6.0.3` and `out/vscode-dts/vscode.d.ts`)
 - **Node.js:** `26.15.1`
@@ -52,7 +52,7 @@ What each step does:
 
 - `node scripts/build.cjs` (or `npm run build`) — Compiles `src/*.ts` (including the POSIX terminal helper `src/shell-eggs.ts`) into `out/*.js` using strict TypeScript settings (`tsconfig.json`) and either desktop VS Code's `vscode.d.ts` or `@types/vscode`.
 - `node --test test/*.test.cjs` (or `npm test`, which runs `pretest` build automatically) — Runs all automated unit, regression, audio mixer, visual lifecycle, PowerShell/POSIX shell integration, and documentation integrity tests.
-- `python scripts/package.py` — Re-runs build and tests, generates `[Content_Types].xml` and `extension.vsixmanifest`, packages **only** the allowlisted files into `codechan-effects-1.1.3.vsix`, verifies ZIP integrity and byte-for-byte content equality, and prints the SHA256 digest.
+- `python scripts/package.py` — Re-runs build and tests, generates `[Content_Types].xml` and `extension.vsixmanifest`, packages **only** the allowlisted files into `codechan-effects-1.2.0.vsix`, verifies ZIP integrity and byte-for-byte content equality, and prints the SHA256 digest.
 
 ---
 

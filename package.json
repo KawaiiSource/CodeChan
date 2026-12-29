@@ -2,7 +2,7 @@
   "name": "codechan-effects",
   "displayName": "CodeChan Effects",
   "description": "Playful, short desktop feedback for editing and building.",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "publisher": "kawaiisource",
   "repository": {
     "type": "git",
@@ -64,12 +64,21 @@
       "title": "CodeChan",
       "properties": {
         "codechan.enabled": {
+          "order": 1,
           "scope": "application",
           "type": "boolean",
           "default": true,
           "description": "Enable CodeChan."
         },
+        "codechan.audio.enabled": {
+          "order": 2,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play sound effects (master switch). Turning this off mutes all sounds without changing per-sound settings."
+        },
         "codechan.volume": {
+          "order": 3,
           "scope": "application",
           "type": "number",
           "default": 0.5,
@@ -77,37 +86,125 @@
           "maximum": 1,
           "description": "Master playback gain (0 to 1). Multiplied by each event's audio volume."
         },
-        "codechan.audio.enabled": {
+        "codechan.audio.startup.enabled": {
+          "order": 10,
           "scope": "application",
           "type": "boolean",
           "default": true,
-          "description": "Play sound effects."
+          "description": "Play the startup sound independently from other sounds."
+        },
+        "codechan.audio.startup.volume": {
+          "order": 11,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Startup sound gain (0 to 1). Multiplied by master volume."
+        },
+        "codechan.audio.enter.enabled": {
+          "order": 12,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play the Enter sound independently from other sounds."
+        },
+        "codechan.audio.enter.volume": {
+          "order": 13,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Enter sound gain (0 to 1). Multiplied by master volume."
+        },
+        "codechan.audio.buildStarted.enabled": {
+          "order": 14,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play the build started sound independently from other sounds."
+        },
+        "codechan.audio.buildStarted.volume": {
+          "order": 15,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Build started sound gain (0 to 1). Multiplied by master volume."
+        },
+        "codechan.audio.buildSucceeded.enabled": {
+          "order": 16,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play the build succeeded sound independently from other sounds."
+        },
+        "codechan.audio.buildSucceeded.volume": {
+          "order": 17,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Build succeeded sound gain (0 to 1). Multiplied by master volume."
+        },
+        "codechan.audio.buildFailed.enabled": {
+          "order": 18,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play the build failed sound independently from other sounds."
+        },
+        "codechan.audio.buildFailed.volume": {
+          "order": 19,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Build failed sound gain (0 to 1). Multiplied by master volume."
+        },
+        "codechan.audio.buildCancelled.enabled": {
+          "order": 20,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Play the build cancelled sound independently from other sounds (preview only unless build.cancelled is enabled)."
+        },
+        "codechan.audio.buildCancelled.volume": {
+          "order": 21,
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Build cancelled sound gain (0 to 1). Multiplied by master volume."
         },
         "codechan.visual.enabled": {
+          "order": 30,
           "scope": "application",
           "type": "boolean",
           "default": true,
           "description": "Show visual effects."
         },
         "codechan.reducedMotion": {
+          "order": 31,
           "scope": "application",
           "type": "boolean",
           "default": false,
           "description": "Use static feedback."
         },
-        "codechan.easterEggs.enabled": {
-          "scope": "application",
-          "type": "boolean",
-          "default": true,
-          "description": "Enable session-only terminal surprise discovery in new local PowerShell, Fish, Bash, and Zsh terminals in trusted windows (PSModulePath for PowerShell, appended session PATH for POSIX shells). Shell profiles are never edited. Editor effects require Shell Integration in PowerShell sessions."
-        },
         "codechan.confetti.enabled": {
+          "order": 32,
           "scope": "application",
           "type": "boolean",
           "default": true,
           "description": "Celebrate successful builds with confetti."
         },
         "codechan.confetti.count": {
+          "order": 33,
           "scope": "application",
           "type": "integer",
           "default": 12,
@@ -115,7 +212,15 @@
           "maximum": 32,
           "description": "Maximum confetti glyphs."
         },
+        "codechan.easterEggs.enabled": {
+          "order": 34,
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "Enable session-only terminal surprise discovery in new local PowerShell, Fish, Bash, and Zsh terminals in trusted windows (PSModulePath for PowerShell, appended session PATH for POSIX shells). Shell profiles are never edited. Editor effects require Shell Integration in PowerShell sessions."
+        },
         "codechan.build.names": {
+          "order": 35,
           "scope": "application",
           "type": "array",
           "items": {
@@ -128,6 +233,7 @@
           "description": "Exact task names allowed within the build group. Empty allows all foreground builds."
         },
         "codechan.events": {
+          "order": 36,
           "scope": "application",
           "type": "object",
           "properties": {

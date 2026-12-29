@@ -2,6 +2,13 @@
 
 **Language:** **English** · [Türkçe](#sürüm-notları)
 
+## 1.2.0 · 2026-12-29
+
+Per-sound audio controls in VS Code Settings UI for **CodeChan** (`kawaiisource.codechan-effects`).
+
+- **Per-Sound Enable & Volume Settings:** Added independent on/off checkboxes (`codechan.audio.<sound>.enabled`) and volume multipliers (`codechan.audio.<sound>.volume`, `0`–`1`) directly below `codechan.volume` in VS Code Settings UI for all six sounds (`startup`, `enter`, `buildStarted`, `buildSucceeded`, `buildFailed`, and `buildCancelled`). Muting or lowering an individual sound leaves visual badges and other sounds unaffected, while master `codechan.volume` and `codechan.audio.enabled` scale or mute all sounds together without overwriting per-sound values.
+- **Backwards Compatibility:** Existing `codechan.events.<id>.audio.enabled` and `.volume` User Settings continue to work unchanged when the corresponding Settings UI control is unset; explicit Settings UI values take precedence. All new settings use `application` scope.
+
 ## 1.1.3 · 2026-12-29
 
 Enter detection reliability fix for **CodeChan** (`kawaiisource.codechan-effects`).
@@ -36,6 +43,13 @@ First public release of **CodeChan** for desktop VS Code (`1.99+`).
 # Sürüm Notları
 
 **Dil:** [English](#changelog) · **Türkçe**
+
+## 1.2.0 · 2026-12-29
+
+**CodeChan** (`kawaiisource.codechan-effects`) için VS Code Ayarlar arayüzünde tekil ses kontrolleri.
+
+- **Tekil Ses Aç/Kapa ve Ses Düzeyi Ayarları:** Altı ses efektinin tamamı (`startup`, `enter`, `buildStarted`, `buildSucceeded`, `buildFailed`, `buildCancelled`) için VS Code Ayarlar arayüzünde doğrudan `codechan.volume` altında bağımsız aç/kapa onay kutuları (`codechan.audio.<ses>.enabled`) ve ses düzeyi çarpanları (`codechan.audio.<ses>.volume`, `0`–`1`) eklendi. Tek bir sesi kısmak veya kapatmak görsel rozetleri ve diğer sesleri etkilemez; ana `codechan.volume` ve `codechan.audio.enabled` ayarları ise tekil değerleri bozmadan tüm sesleri birlikte ölçekler veya susturur.
+- **Geriye Dönük Uyumluluk:** İlgili Settings UI anahtarı ayarlanmadığında mevcut `codechan.events.<id>.audio.enabled` ve `.volume` Kullanıcı Ayarları aynen çalışmayı sürdürür; açıkça ayarlanan Settings UI değerleri önceliklidir. Tüm yeni ayarlar `application` kapsamındadır.
 
 ## 1.1.3 · 2026-12-29
 

@@ -126,14 +126,15 @@ test('EN/TR README mutual links and VS Code Details / GitHub compatibility', () 
   for (const [label, md] of [['README.md', en], ['README.tr.md', tr]]) {
     assert.ok(md.includes('https://marketplace.visualstudio.com/items?itemName=kawaiisource.codechan-effects'))
     assert.ok(md.includes('`kawaiisource.codechan-effects`'))
-    assert.ok(md.includes('`codechan-effects-1.1.2.vsix`'))
-    assert.ok(md.includes('`kawaiisource.codechan-effects-1.1.2/docs/`'))
+    assert.ok(md.includes('`codechan-effects-1.1.3.vsix`'))
+    assert.ok(md.includes('`kawaiisource.codechan-effects-1.1.3/docs/`'))
     assert.ok(md.includes(manifest.bugs.url))
     assert.doesNotMatch(md, /^>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/m, `GitHub-only alert in ${label}`)
     assert.doesNotMatch(md, /<(?:picture|img|div|script)\b/i, `Raw HTML tag in ${label}`)
   }
 
   const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')
+  assert.ok(changelog.includes('## 1.1.3'))
   assert.ok(changelog.includes('## 1.1.2'))
   assert.ok(changelog.includes('## 1.1.1'))
   assert.ok(changelog.includes('## 1.1.0'))

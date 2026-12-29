@@ -1,6 +1,6 @@
-# CodeChan Assets · 1.1.2
+# CodeChan Assets · 1.1.3
 
-**Language:** **English** · [Türkçe](#codechan-varlıkları--112)
+**Language:** **English** · [Türkçe](#codechan-varlıkları--113)
 
 The six bundled WAV files are original sound effects synthesized from frequency sweeps and amplitude envelopes in `scripts/sounds.cjs`, written for this project. Their format is mono 24 kHz PCM16. No recorded audio, sample libraries, or external music were used. Badges, confetti, wave, and terminal artwork consist of original text and layouts. No font packages are distributed.
 
@@ -8,9 +8,9 @@ These default assets are licensed under the [MIT License](LICENSE) (`Copyright (
 
 ---
 
-# CodeChan varlıkları · 1.1.2
+# CodeChan varlıkları · 1.1.3
 
-**Dil:** [English](#codechan-assets--112) · **Türkçe**
+**Dil:** [English](#codechan-assets--113) · **Türkçe**
 
 Paketle gelen altı WAV, bu proje için yazılan `scripts/sounds.cjs` içindeki frekans süpürmeleri ve genlik zarflarından üretilen özgün ses efektleridir. Biçimleri mono 24 kHz PCM16. Kaydedilmiş ses, örnek kitaplığı veya harici müzik kullanılmadı. Rozet, konfeti, dalga ve terminal çizimleri özgün metin ve yerleşimlerden oluşur. Font paketi dağıtılmıyor.
 

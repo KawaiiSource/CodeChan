@@ -1,6 +1,6 @@
-# Third-Party Notices · 1.1.2
+# Third-Party Notices · 1.1.3
 
-**Language:** **English** · [Türkçe](#üçüncü-taraf-bildirimleri--112)
+**Language:** **English** · [Türkçe](#üçüncü-taraf-bildirimleri--113)
 
 CodeChan has zero runtime npm dependencies, no bundled third-party code, and no third-party art assets. No code was copied from the tools or references below, and none of them are redistributed in the VSIX package.
 
@@ -13,9 +13,9 @@ Windows Enter output uses the operating system's WinMM library. Microsoft's [wav
 
 ---
 
-# Üçüncü taraf bildirimleri · 1.1.2
+# Üçüncü taraf bildirimleri · 1.1.3
 
-**Dil:** [English](#third-party-notices--112) · **Türkçe**
+**Dil:** [English](#third-party-notices--113) · **Türkçe**
 
 Doğrudan çalışma zamanı (runtime) npm bağımlılığı, gömülü üçüncü taraf kodu veya üçüncü taraf sanat varlığı yok. Aşağıdaki araç ve başvurulardan kod kopyalanmadı. Hiçbiri VSIX ile dağıtılmaz.
 

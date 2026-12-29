@@ -15,7 +15,7 @@ CodeChan **sıfır npm çalışma zamanı bağımlılığına** sahiptir; masaü
 - **Python:** `3.14.8`
 - **Kabuklar:** `Fish 4.9.3`, `Bash 5.3.20`, `Zsh 5.9.2`
 
-**Windows** doğrulaması (`1.1.2`):
+**Windows** doğrulaması (`1.1.3`):
 
 - **VS Code:** `1.151.1` (`TypeScript 6.0.3` ve `out/vscode-dts/vscode.d.ts` kaynağı)
 - **Node.js:** `26.15.1`
@@ -52,7 +52,7 @@ Her adımın görevi:
 
 - `node scripts/build.cjs` (veya `npm run build`) — `src/*.ts` kaynaklarını (POSIX terminal yardımcısı `src/shell-eggs.ts` dahil) katı TypeScript ayarlarıyla (`tsconfig.json`) ve masaüstü VS Code `vscode.d.ts` ya da `@types/vscode` ile `out/*.js` içine derler.
 - `node --test test/*.test.cjs` (veya `pretest` derlemesini otomatik çalıştıran `npm test`) — Tüm birim, regresyon, ses karıştırıcı, görsel yaşam döngüsü, PowerShell/POSIX kabuk entegrasyonu ve belge bütünlüğü testlerini çalıştırır.
-- `python scripts/package.py` — Derleme ve testleri tekrarlar, `[Content_Types].xml` ve `extension.vsixmanifest` üretir, **yalnız** izin listesindeki dosyaları `codechan-effects-1.1.2.vsix` içine paketler, ZIP ve bayt eşitliğini doğrular ve SHA256 özetini yazdırır.
+- `python scripts/package.py` — Derleme ve testleri tekrarlar, `[Content_Types].xml` ve `extension.vsixmanifest` üretir, **yalnız** izin listesindeki dosyaları `codechan-effects-1.1.3.vsix` içine paketler, ZIP ve bayt eşitliğini doğrular ve SHA256 özetini yazdırır.
 
 ---
 

@@ -55,7 +55,7 @@ test('application scope, defaults, validation and clamping', () => {
 
 test('manifest invariants and build.cjs platform path detection + devDependencies fallback', () => {
   const { candidateAppDirs, resolveToolchain } = require('../scripts/build.cjs')
-  assert.equal(manifest.version, '1.1.2')
+  assert.equal(manifest.version, '1.1.3')
   assert.equal(manifest.displayName, 'CodeChan Effects')
   assert.equal(manifest.publisher + '.' + manifest.name, 'kawaiisource.codechan-effects')
   assert.equal(manifest.engines.vscode, '^1.99.0')

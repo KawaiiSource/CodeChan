@@ -2,6 +2,13 @@
 
 **Language:** **English** · [Türkçe](#sürüm-notları)
 
+## 1.1.3 · 2026-12-29
+
+Enter detection reliability fix for **CodeChan** (`kawaiisource.codechan-effects`).
+
+- **Enter Detection Fix (`YATTA!`):** Fixed a bug where pressing Enter in the middle of a file or after returning to earlier lines could drop the `YATTA!` badge and Enter sound when VS Code emitted an intermediate selection event at the original caret position before the dirty-state notification and final caret move.
+- **No Configuration Changes:** Extension ID (`kawaiisource.codechan-effects`), display name (**CodeChan Effects**), minimum VS Code version (`^1.99.0`), settings, commands, and native Enter behavior remain unchanged.
+
 ## 1.1.2 · 2026-12-28
 
 VS Code Marketplace VSIX metadata fix for **CodeChan** (`kawaiisource.codechan-effects`).
@@ -29,6 +36,13 @@ First public release of **CodeChan** for desktop VS Code (`1.99+`).
 # Sürüm Notları
 
 **Dil:** [English](#changelog) · **Türkçe**
+
+## 1.1.3 · 2026-12-29
+
+**CodeChan** (`kawaiisource.codechan-effects`) için Enter algılama güvenilirliği düzeltmesi.
+
+- **Enter Algılama Düzeltmesi (`YATTA!`):** Dosya ortasındaki satırlarda veya önceki satırlara geri dönüldüğünde, VS Code kirli durum (dirty) bildirimi ve imlecin yeni satıra geçişinden önce eski imleç konumunu tekrar bildirdiğinde `YATTA!` rozetinin ve Enter sesinin düşmesine yol açan hata giderildi.
+- **Yapılandırma Değişikliği Yok:** Extension ID (`kawaiisource.codechan-effects`), görünen ad (**CodeChan Effects**), en düşük VS Code sürümü (`^1.99.0`), ayarlar, komutlar ve yerel Enter davranışı aynen korundu.
 
 ## 1.1.2 · 2026-12-28
 
